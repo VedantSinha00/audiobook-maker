@@ -45,6 +45,11 @@ EPUB ──(ebooklib + BeautifulSoup)──► chapters & text
 
 The Kokoro ONNX model is loaded **once** and shared across parallel chapter workers (ONNX inference is thread-safe). On a CPU-only machine, running a few chapters in parallel is the main speed lever.
 
+> 📖 **Want the deep version?** [`docs/HOW_IT_WORKS.md`](docs/HOW_IT_WORKS.md) is a
+> study write-up of the interesting engineering behind this app — the concurrency,
+> the pause-frees-CPU-and-RAM design, the bugs we hit — framed as portable
+> systems-thinking lessons.
+
 ## Requirements
 
 - **Windows** (the launcher and a few Windows-specific touches are Windows-only; the core Python app is cross-platform).
