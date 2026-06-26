@@ -116,10 +116,20 @@ The launcher just starts the app using the project's venv; it must stay inside t
 - **Resume:** keep "Skip existing files" on and the same output folder/format to continue an interrupted run. (Note: in M4B mode the per-chapter files are deleted after the final book is assembled, so resume only helps if you stopped before assembly — use a per-chapter format if you want bulletproof resume across sessions.)
 - **No GPU?** That's fine — this runs on CPU. A machine with an NVIDIA GPU would be dramatically faster, and `kokoro-onnx` will use it automatically if available.
 
+## Documentation
+
+- **[`docs/HOW_IT_WORKS.md`](docs/HOW_IT_WORKS.md)** — a deep, conceptual study of
+  the engineering behind the app (concurrency, the pause/memory design, the bugs
+  and lessons). The "why" behind the code.
+- **`DEV_NOTES.md`** — the build-history tracker: what was implemented and how.
+- **This README** — setup and usage.
+
 ## Project layout
 
 ```
 audiobook_maker.py          # the whole application (GUI + engine)
+docs/HOW_IT_WORKS.md        # study doc — the engineering, explained
+DEV_NOTES.md                # build-history tracker
 launcher/                   # small launcher used to build the desktop .exe
 app_icon.ico / app_icon.png # app logo
 requirements.txt            # Python dependencies
