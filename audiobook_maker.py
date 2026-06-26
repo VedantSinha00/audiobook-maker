@@ -1,5 +1,10 @@
 """
-Audiobook Maker — epub to MP3 via Kokoro TTS
+Audiobook Maker — convert EPUB books into audiobooks using Kokoro TTS.
+
+A CustomTkinter desktop GUI that runs the Kokoro model in-process (kokoro-onnx),
+converts selected/reordered chapters in parallel, and outputs an M4B audiobook
+(chapter markers + cover + metadata) or per-chapter MP3/WAV/FLAC/OPUS, with an
+optional .srt. See docs/HOW_IT_WORKS.md for the design.
 """
 
 import subprocess
@@ -1202,7 +1207,12 @@ class App(ctk.CTk):
         ctk.CTkLabel(left, textvariable=self._status_var, anchor="w",
                      font=ctk.CTkFont(size=11), text_color=CLR_MUTED).grid(
             row=0, column=0, sticky="ew")
-        self._progress = ctk.CTkProgressBar(left, mode="indeterminate", height=6)
+        # Determinate bar driven by real progress (done chapters + in-flight
+        # chunk fractions). Unlike an indeterminate bar it only repaints when
+        # the value changes — no per-frame redraw loop burning CPU while the
+        # window is open.
+        self._progress = ctk.CTkProgressBar(left, mode="determinate", height=6)
+        self._progress.set(0)
         self._progress.grid(row=1, column=0, sticky="ew", pady=(6, 0))
         self._progress.grid_remove()
 
@@ -1474,7 +1484,8 @@ class App(ctk.CTk):
             self._pause_event.set()
             self._cancel_unload_timer()
             self._pause_btn.configure(text="Pause", fg_color=CLR_CARD_2, hover_color=CLR_BORDER)
-            self._progress.start()
+            # Determinate bar: nothing to restart — it just resumes advancing as
+            # chunks complete and _render_status updates its value.
             if not engine_is_loaded():
                 self._log("▶ Resumed — reloading model…")
                 self._status("Resumed — reloading model…")
@@ -1487,7 +1498,7 @@ class App(ctk.CTk):
             self._paused = True
             self._pause_event.clear()
             self._pause_btn.configure(text="Resume", fg_color=CLR_ACCENT, hover_color=CLR_ACCENT_HV)
-            self._progress.stop()
+            # Determinate bar simply holds its current value while paused.
             self._log("⏸ Paused — synthesis halts after the current chunk; "
                       "resume to continue.")
             self._status("Paused — CPU idle.")
@@ -1678,7 +1689,7 @@ class App(ctk.CTk):
         self._pause_btn.configure(state="normal", text="Pause",
                                   fg_color=CLR_CARD_2, hover_color=CLR_BORDER)
         self._progress.grid()
-        self._progress.start()
+        self._progress.set(0)
         self._log_clear()
         self._log(f"Starting conversion — voice: {voice_display}")
         self._log(f"Parallel jobs: {jobs} (adjustable during run)   Format: {fmt.upper()}   "
@@ -1866,7 +1877,7 @@ class App(ctk.CTk):
         self._convert_btn.configure(state="normal", text="Convert Selected")
         self._preview_btn.configure(state="normal", text="🔊 Preview")
         self._pause_btn.configure(state="disabled", text="Pause")
-        self._progress.stop()
+        self._progress.set(1)        # snap to full before hiding
         self._progress.grid_remove()
 
     # ------------------------------------------------------------------
@@ -1910,6 +1921,26 @@ class App(ctk.CTk):
                 shown += f", +{more} more"
             parts.append(shown)
         self._status_var.set("   |   ".join(parts))
+        self._update_progress_bar()
+
+    def _update_progress_bar(self):
+        """Drive the determinate bar from real work: finished chapters plus the
+        chunk-fraction of each in-flight chapter. Setting the value only repaints
+        when it changes, so there's no per-frame redraw cost."""
+        total = self._total_count
+        if total <= 0:
+            return
+        # Each in-flight chapter contributes its "i/total chunks" fraction so the
+        # bar advances smoothly between chapter completions.
+        partial = 0.0
+        for p in self._chapter_progress.values():
+            m = re.search(r"(\d+)\s*/\s*(\d+)", p)
+            if m:
+                cur, tot = int(m.group(1)), int(m.group(2))
+                if tot > 0:
+                    partial += min(1.0, cur / tot)
+        frac = (self._done_count + partial) / total
+        self._progress.set(max(0.0, min(1.0, frac)))
 
     def _poll_log(self):
         try:
