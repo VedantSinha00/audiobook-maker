@@ -1,0 +1,1 @@
+CreateObject("WScript.Shell").Run """" & Left(WScript.ScriptFullName, InStrRev(WScript.ScriptFullName, "\")) & "kokoro-tts\.venv\Scripts\pythonw.exe"" """ & Left(WScript.ScriptFullName, InStrRev(WScript.ScriptFullName, "\")) & "audiobook_maker.py""", 0, False

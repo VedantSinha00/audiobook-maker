@@ -1,0 +1,14 @@
+# Audiobook Maker — Python dependencies
+# Install into a virtual environment at kokoro-tts/.venv (see README).
+
+kokoro-onnx==0.3.9
+onnxruntime==1.26.0
+customtkinter==6.0.0
+EbookLib==0.20
+beautifulsoup4==4.14.3
+soundfile==0.13.1
+numpy==2.4.6
+librosa==0.11.0
+phonemizer-fork==3.3.1
+pillow==12.2.0
+psutil==7.2.2

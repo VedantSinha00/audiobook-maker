@@ -1,0 +1,38 @@
+# --- Large model & runtime assets (downloaded separately, see README) ---
+kokoro-tts/.venv/
+kokoro-tts/*.onnx
+kokoro-tts/*.bin
+kokoro-tts/chunks/
+
+# --- Built launcher (rebuild with PyInstaller, see launcher/) ---
+Audiobook Maker.exe
+
+# --- Input / output content ---
+kokoro-tts/books/
+*.epub
+*.m4b
+*.mp3
+*.wav
+*.flac
+*.opus
+*.srt
+
+# --- Python build / cache ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+*.spec
+
+# --- Editor / OS ---
+.vscode/
+.DS_Store
+Thumbs.db
+
+# --- App settings (user-specific) ---
+# settings.json lives in %APPDATA%, not the repo, but ignore stray copies
+settings.json
+
+# --- Scratch / test dirs ---
+_*/
